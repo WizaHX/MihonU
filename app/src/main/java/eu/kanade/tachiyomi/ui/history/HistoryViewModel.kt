@@ -136,12 +136,14 @@ class HistoryViewModel(
     fun removeFromHistory(history: HistoryWithRelations) {
         viewModelScope.launch {
             removeHistory.await(history)
+            removeHistory.resetLastReadIfNoHistory(history.mangaId)
         }
     }
 
     fun removeAllFromHistory(mangaId: Long) {
         viewModelScope.launch {
             removeHistory.await(mangaId)
+            removeHistory.resetLastReadIfNoHistory(mangaId)
         }
     }
 
