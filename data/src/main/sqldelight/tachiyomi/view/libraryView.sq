@@ -58,5 +58,5 @@ SELECT
     user_favorite_at, user_notes, user_reader_flags, user_chapter_flags,
     state_chapter_last_update, state_chapter_next_update, state_chapter_fetch_interval,
     state_cover_last_modified, state_initialized, user_last_read_at, totalCount, readCount, latestUpload,
-    chapterFetchedAt, coalesce(nullif(lastRead, 0), user_last_read_at) AS lastRead, bookmarkCount, categories
+    chapterFetchedAt, lastRead, bookmarkCount, categories
 FROM libraryView;
