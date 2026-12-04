@@ -127,7 +127,7 @@ private fun FilterItem(filter: Filter<*>, onUpdate: () -> Unit) {
                 heading = filter.name,
             ) {
                 Column {
-                    filter.values.forEachIndexed { index, item ->
+                    filter.values.mapIndexed { index, item ->
                         val sortAscending = filter.state?.ascending
                             ?.takeIf { index == filter.state?.index }
                         SortItem(
@@ -157,7 +157,7 @@ private fun FilterItem(filter: Filter<*>, onUpdate: () -> Unit) {
                 Column {
                     filter.state
                         .filterIsInstance<Filter<*>>()
-                        .forEach { FilterItem(filter = it, onUpdate = onUpdate) }
+                        .map { FilterItem(filter = it, onUpdate = onUpdate) }
                 }
             }
         }

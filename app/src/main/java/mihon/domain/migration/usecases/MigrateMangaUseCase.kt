@@ -19,9 +19,9 @@ import tachiyomi.domain.category.interactor.SetMangaCategories
 import tachiyomi.domain.chapter.interactor.GetChaptersByMangaId
 import tachiyomi.domain.chapter.interactor.UpdateChapter
 import tachiyomi.domain.chapter.model.ChapterUpdate
+import tachiyomi.domain.manga.interactor.GetLibraryManga
 import tachiyomi.domain.manga.model.Manga
 import tachiyomi.domain.manga.model.MangaUpdate
-import tachiyomi.domain.manga.interactor.GetLibraryManga
 import tachiyomi.domain.source.service.SourceManager
 import tachiyomi.domain.track.interactor.GetTracks
 import tachiyomi.domain.track.interactor.UpsertTrack
@@ -53,7 +53,7 @@ class MigrateMangaUseCase(
         val flags = sourcePreferences.migrationFlags.get()
 
         try {
-            val _ = updateMangaFromRemote(target, fetchChapters = true).getOrThrow()
+            updateMangaFromRemote(target, fetchChapters = true).getOrThrow()
 
             // Update chapters read, bookmark and dateFetch
             if (MigrationFlag.CHAPTER in flags) {
@@ -113,7 +113,7 @@ class MigrateMangaUseCase(
             }
 
             // Update custom cover (recheck if custom cover exists)
-            if (MigrationFlag.CUSTOM_COVER in flags && current.hasCustomCover(coverCache)) {
+            if (MigrationFlag.CUSTOM_COVER in flags && current.hasCustomCover()) {
                 coverCache.getCustomCoverFile(current.id).inputStream().use {
                     coverCache.setCustomCoverToCache(target, it)
                 }
@@ -121,7 +121,6 @@ class MigrateMangaUseCase(
 
             val lastRead = getLibraryManga.await().firstOrNull { it.id == current.id }?.lastRead
                 ?: current.lastReadAt
-
             val currentMangaUpdate = MangaUpdate(current.id) {
                 favoriteAt = null
             }

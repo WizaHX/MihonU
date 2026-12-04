@@ -39,7 +39,7 @@ class RestoreRepositoryImpl(
             entries.forEach { entry ->
                 // A cancelled restore stops between entries and rolls the whole batch back
                 currentCoroutineContext().ensureActive()
-                val _ = mangaRepository.update(update(restore(entry)))
+                mangaRepository.update(update(restore(entry)))
             }
         }
     }

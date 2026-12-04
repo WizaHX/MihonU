@@ -91,7 +91,7 @@ class MigrationListViewModel(
                             manga = manga,
                             chapterCount = chapterInfo.chapterCount,
                             latestChapter = chapterInfo.latestChapter,
-                            source = sourceManager.getOrStub(manga.source).getNameForMangaInfo(preferences),
+                            source = sourceManager.getOrStub(manga.source).getNameForMangaInfo(),
                             parentContext = viewModelScope.coroutineContext,
                         )
                     }
@@ -112,7 +112,7 @@ class MigrationListViewModel(
 
     private suspend fun Manga.toSuccessSearchResult(): SearchResult.Success {
         val chapterInfo = getChapterInfo(id)
-        val source = sourceManager.getOrStub(source).getNameForMangaInfo(preferences)
+        val source = sourceManager.getOrStub(source).getNameForMangaInfo()
         return SearchResult.Success(
             manga = this,
             chapterCount = chapterInfo.chapterCount,
@@ -164,7 +164,7 @@ class MigrationListViewModel(
 
             if (result != null && result.first.thumbnailUrl == null) {
                 try {
-                    val _ = updateMangaFromRemote(result.first, fetchDetails = true, manualFetch = true).getOrThrow()
+                    updateMangaFromRemote(result.first, fetchDetails = true, manualFetch = true).getOrThrow().manga
                 } catch (e: CancellationException) {
                     throw e
                 } catch (_: Exception) {
@@ -203,7 +203,7 @@ class MigrationListViewModel(
 
             val localManga = networkToLocalManga(searchResult)
             try {
-                val _ = updateMangaFromRemote(localManga, fetchChapters = true).getOrThrow()
+                updateMangaFromRemote(localManga, fetchChapters = true).getOrThrow()
             } catch (e: Exception) {
                 logcat(LogPriority.ERROR, e)
             }

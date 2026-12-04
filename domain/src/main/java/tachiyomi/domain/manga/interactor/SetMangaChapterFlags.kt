@@ -10,7 +10,6 @@ class SetMangaChapterFlags(
     private val mangaRepository: MangaRepository,
 ) {
 
-    @IgnorableReturnValue
     suspend fun awaitSetDownloadedFilter(manga: Manga, flag: Long): Boolean {
         return mangaRepository.update(
             MangaUpdate(manga.id) {
@@ -19,7 +18,6 @@ class SetMangaChapterFlags(
         )
     }
 
-    @IgnorableReturnValue
     suspend fun awaitSetUnreadFilter(manga: Manga, flag: Long): Boolean {
         return mangaRepository.update(
             MangaUpdate(manga.id) {
@@ -28,7 +26,6 @@ class SetMangaChapterFlags(
         )
     }
 
-    @IgnorableReturnValue
     suspend fun awaitSetBookmarkFilter(manga: Manga, flag: Long): Boolean {
         return mangaRepository.update(
             MangaUpdate(manga.id) {
@@ -37,7 +34,6 @@ class SetMangaChapterFlags(
         )
     }
 
-    @IgnorableReturnValue
     suspend fun awaitSetDisplayMode(manga: Manga, flag: Long): Boolean {
         return mangaRepository.update(
             MangaUpdate(manga.id) {
@@ -46,7 +42,6 @@ class SetMangaChapterFlags(
         )
     }
 
-    @IgnorableReturnValue
     suspend fun awaitSetSortingModeOrFlipOrder(manga: Manga, flag: Long): Boolean {
         val newFlags = manga.chapterFlags.let {
             if (manga.sorting == flag) {
@@ -71,7 +66,6 @@ class SetMangaChapterFlags(
         )
     }
 
-    @IgnorableReturnValue
     suspend fun awaitSetAllFlags(
         mangaIds: List<Long>,
         unreadFilter: Long,

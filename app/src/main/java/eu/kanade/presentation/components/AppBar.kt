@@ -197,7 +197,7 @@ fun AppBarActions(
 ) {
     var showMenu by remember { mutableStateOf(false) }
 
-    actions.filterIsInstance<AppBar.Action>().forEach {
+    actions.filterIsInstance<AppBar.Action>().map {
         TooltipBox(
             positionProvider = rememberTooltipPositionProvider(TooltipAnchorPosition.Above),
             tooltip = {
@@ -247,7 +247,7 @@ fun AppBarActions(
             expanded = showMenu,
             onDismissRequest = { showMenu = false },
         ) {
-            overflowActions.forEach {
+            overflowActions.map {
                 DropdownMenuItem(
                     onClick = {
                         it.onClick()

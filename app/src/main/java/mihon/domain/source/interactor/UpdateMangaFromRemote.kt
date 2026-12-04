@@ -86,7 +86,6 @@ class UpdateMangaFromRemote(
         }
     }
 
-    @IgnorableReturnValue
     private suspend fun awaitUpdateFromSource(
         localManga: Manga,
         remoteManga: SManga,
