@@ -52,6 +52,8 @@ class RestoreRepositoryImpl(
             updateManga(mergeManga(entry.manga, dbManga))
         }
 
+        database.mihonuLastReadQueries.setForManga(manga.lastReadAt, manga.id)
+
         if (entry.categoryIds.isNotEmpty()) {
             mangaRepository.setMangaCategories(manga.id, entry.categoryIds)
         }
@@ -92,7 +94,6 @@ class RestoreRepositoryImpl(
     private suspend fun updateManga(manga: Manga): Manga {
         database.mangaQueries.updateFromBackup(
             userFavoriteAt = manga.favoriteAt,
-            userLastReadAt = manga.lastReadAt,
             remoteArtist = manga.artist,
             remoteAuthor = manga.author,
             remoteDescription = manga.description,
@@ -116,7 +117,6 @@ class RestoreRepositoryImpl(
     private suspend fun insertManga(manga: Manga): Long {
         return database.mangaQueries.insertReturningId(
             userFavoriteAt = manga.favoriteAt,
-            userLastReadAt = manga.lastReadAt,
             sourceId = manga.source,
             remoteUrl = manga.url,
             remoteArtist = manga.artist,
@@ -243,7 +243,8 @@ class RestoreRepositoryImpl(
             }
 
         toUpdate.forEach { (chapterId, readAt, readDuration) ->
-            database.historyQueries.upsert(chapterId = chapterId, readAt = readAt, readDuration = readDuration).await()
+            database.historyQueries.upsert(chapterId = chapterId, readAt = readAt, readDuration = readDuration)
+            database.mihonuLastReadQueries.recordChapter(readAt?.toEpochMilliseconds() ?: 0L, chapterId)
         }
     }
 

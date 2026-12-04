@@ -83,7 +83,7 @@ object MangaMapper {
         readCount: Double,
         latestUpload: Instant?,
         chapterFetchedAt: Instant?,
-        lastRead: Long,
+        lastRead: Instant?,
         bookmarkCount: Double,
         categories: String,
     ): LibraryManga = LibraryManga(
@@ -117,7 +117,7 @@ object MangaMapper {
         bookmarkCount = bookmarkCount.toLong(),
         latestUpload = latestUpload,
         chapterFetchedAt = chapterFetchedAt,
-        lastRead = lastRead.takeIf { it != 0L }?.let(Instant::fromEpochMilliseconds),
+        lastRead = lastRead ?: userLastReadAt.takeIf { it != 0L }?.let(Instant::fromEpochMilliseconds),
     )
 
     fun mapMangaWithChapterCount(

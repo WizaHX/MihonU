@@ -255,6 +255,7 @@ class MangaRepositoryImpl(
         database.transaction {
             mangaUpdates.forEach { value ->
                 with(value) {
+                    lastReadAt?.let { database.mihonuLastReadQueries.setForManga(it, id) }
                     database.mangaQueries.update(
                         userFavoriteAtSet = isSet(::favoriteAt),
                         userFavoriteAt = favoriteAt,
@@ -266,7 +267,6 @@ class MangaRepositoryImpl(
                         stateCoverLastModified = coverLastModified,
                         id = id,
                         userNotes = notes,
-                        userLastReadAt = lastReadAt,
                     )
                 }
             }

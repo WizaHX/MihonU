@@ -73,7 +73,6 @@ class MangaBackupCreator(
             }
 
             if (options.history) {
-                mangaObject.lastReadAt = manga.lastReadAt
                 val chapterUrlsById = chapters.associate { it.id to it.url }
                 mangaObject.history = historyByMangaId[manga.id].orEmpty().mapNotNull { history ->
                     // A chapter removed since its history was read takes that history with it
@@ -112,4 +111,5 @@ private fun Manga.toBackupManga() =
         initialized = this.initialized,
         memo = this.memo.toByteArray(),
         nextUpdate = this.nextUpdate.toEpochMillisOrZero(),
+        lastReadAt = this.lastReadAt,
     )

@@ -1,0 +1,40 @@
+-- Fork-owned storage. Source + URL remain stable across database ID reuse and backup restores.
+-- No foreign key to upstream tables: upstream can rebuild those tables independently.
+CREATE TABLE mihonu_last_read(
+    source_id INTEGER NOT NULL,
+    remote_url TEXT NOT NULL,
+    last_read_at INTEGER NOT NULL,
+    PRIMARY KEY(source_id, remote_url)
+);
+
+CREATE TABLE mihonu_schema(
+    id INTEGER NOT NULL PRIMARY KEY CHECK(id = 1),
+    version INTEGER NOT NULL
+);
+
+clear:
+DELETE FROM mihonu_last_read;
+
+setForManga:
+INSERT INTO mihonu_last_read(source_id, remote_url, last_read_at)
+SELECT source_id, remote_url, :lastReadAt FROM manga WHERE id = :mangaId
+ON CONFLICT(source_id, remote_url) DO UPDATE SET last_read_at = excluded.last_read_at;
+
+recordChapter:
+INSERT INTO mihonu_last_read(source_id, remote_url, last_read_at)
+SELECT M.source_id, M.remote_url, :lastReadAt
+FROM manga M JOIN chapter C ON C.manga_id = M.id
+WHERE C.id = :chapterId
+ON CONFLICT(source_id, remote_url) DO UPDATE SET
+    last_read_at = max(mihonu_last_read.last_read_at, excluded.last_read_at);
+
+resetFromHistory:
+INSERT INTO mihonu_last_read(source_id, remote_url, last_read_at)
+SELECT M.source_id, M.remote_url, coalesce((
+    SELECT max(H.read_at) FROM history H
+    JOIN chapter C ON C.id = H.chapter_id
+    LEFT JOIN excluded_scanlator ES ON ES.manga_id = H.manga_id AND ES.scanlator = C.remote_scanlator
+    WHERE H.manga_id = M.id AND ES.scanlator IS NULL
+), 0)
+FROM manga M WHERE (:mangaId IS NULL OR M.id = :mangaId)
+ON CONFLICT(source_id, remote_url) DO UPDATE SET last_read_at = excluded.last_read_at;

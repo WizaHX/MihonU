@@ -119,7 +119,7 @@ class MigrateMangaUseCase(
                 }
             }
 
-            val lastRead = getLibraryManga.await().firstOrNull { it.id == current.id }?.lastRead
+            val lastRead = getLibraryManga.await().firstOrNull { it.id == current.id }?.lastRead?.toEpochMilliseconds()
                 ?: current.lastReadAt
             val currentMangaUpdate = MangaUpdate(current.id) {
                 favoriteAt = null

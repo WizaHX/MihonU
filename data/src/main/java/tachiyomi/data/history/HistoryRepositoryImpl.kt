@@ -84,7 +84,10 @@ class HistoryRepositoryImpl(
     }
 
     override suspend fun updateLastReadFromHistory(mangaId: Long?) {
-        database.historyQueries.updateLastReadFromHistory(mangaId)
+        database.transaction {
+            if (mangaId == null) database.mihonuLastReadQueries.clear()
+            database.mihonuLastReadQueries.resetFromHistory(mangaId)
+        }
     }
 
     override suspend fun deleteResetHistory() {
@@ -93,11 +96,17 @@ class HistoryRepositoryImpl(
 
     override suspend fun upsertHistory(historyUpdate: HistoryUpdate) {
         try {
-            database.historyQueries.upsert(
-                chapterId = historyUpdate.chapterId,
-                readAt = historyUpdate.readAt,
-                readDuration = historyUpdate.sessionReadDuration,
-            ).await()
+            database.transaction {
+                database.historyQueries.upsert(
+                    chapterId = historyUpdate.chapterId,
+                    readAt = historyUpdate.readAt,
+                    readDuration = historyUpdate.sessionReadDuration,
+                )
+                database.mihonuLastReadQueries.recordChapter(
+                    historyUpdate.readAt.toEpochMilliseconds(),
+                    historyUpdate.chapterId,
+                )
+            }
         } catch (e: Exception) {
             logcat(LogPriority.ERROR, throwable = e)
         }
