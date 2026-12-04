@@ -49,7 +49,7 @@ class BackupManga(
     @ProtoNumber(111) var initialized: Boolean = false,
     @ProtoNumber(112) var memo: ByteArray = JsonObjectEmptyBytes,
     @ProtoNumber(113) var nextUpdate: Long = 0,
-    @ProtoNumber(10000) var lastReadAt: Long = 0,
+    @ProtoNumber(114) var lastReadAt: Long = 0,
 ) {
     fun getMangaImpl(): Manga {
         return Manga.create().copy(

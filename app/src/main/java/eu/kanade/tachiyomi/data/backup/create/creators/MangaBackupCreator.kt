@@ -68,14 +68,12 @@ class MangaBackupCreator(
                 mangaObject.categories = categoriesByMangaId[manga.id].orEmpty().map { it.order }
             }
 
-            // This manga-level value is saved even when chapter history is excluded.
-            mangaObject.lastReadAt = manga.lastReadAt
-
             if (options.tracking) {
                 mangaObject.tracking = tracksByMangaId[manga.id].orEmpty().map { it.toBackupTracking() }
             }
 
             if (options.history) {
+                mangaObject.lastReadAt = manga.lastReadAt
                 val chapterUrlsById = chapters.associate { it.id to it.url }
                 mangaObject.history = historyByMangaId[manga.id].orEmpty().mapNotNull { history ->
                     // A chapter removed since its history was read takes that history with it

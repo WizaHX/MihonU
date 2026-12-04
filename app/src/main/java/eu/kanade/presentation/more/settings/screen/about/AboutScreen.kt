@@ -207,7 +207,7 @@ object AboutScreen : Screen() {
                         LinkIcon(
                             label = "GitHub",
                             icon = SimpleIcons.Github,
-                            url = "https://github.com/WizaHX/MihonU",
+                            url = "https://github.com/mihonapp",
                         )
                     }
                 }

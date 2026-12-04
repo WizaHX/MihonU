@@ -2,7 +2,6 @@ package tachiyomi.data.manga
 
 import eu.kanade.tachiyomi.source.model.UpdateStrategy
 import kotlinx.serialization.json.JsonObject
-import mihon.core.common.extensions.toInstantOrNull
 import tachiyomi.domain.library.model.LibraryManga
 import tachiyomi.domain.manga.model.Manga
 import tachiyomi.domain.manga.model.MangaWithChapterCount
@@ -84,7 +83,7 @@ object MangaMapper {
         readCount: Double,
         latestUpload: Instant?,
         chapterFetchedAt: Instant?,
-        lastRead: Instant?,
+        lastRead: Long,
         bookmarkCount: Double,
         categories: String,
     ): LibraryManga = LibraryManga(
@@ -118,7 +117,7 @@ object MangaMapper {
         bookmarkCount = bookmarkCount.toLong(),
         latestUpload = latestUpload,
         chapterFetchedAt = chapterFetchedAt,
-        lastRead = lastRead ?: userLastReadAt.toInstantOrNull(),
+        lastRead = lastRead.takeIf { it != 0L }?.let(Instant::fromEpochMilliseconds),
     )
 
     fun mapMangaWithChapterCount(

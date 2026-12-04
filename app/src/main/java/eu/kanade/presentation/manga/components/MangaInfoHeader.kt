@@ -207,10 +207,8 @@ fun MangaActionRow(
             },
             icon = if (favorite) MaterialSymbols.RoundedFilled.Favorite else MaterialSymbols.Rounded.Favorite,
             color = if (favorite) MaterialTheme.colorScheme.primary else defaultActionButtonColor,
-            onClick = {
-                if (favorite) onEditCategory?.invoke() else onAddToLibraryClicked()
-            },
-            onLongClick = onAddToLibraryClicked.takeIf { favorite },
+            onClick = onAddToLibraryClicked,
+            onLongClick = onEditCategory,
         )
         MangaActionButton(
             title = when (nextUpdateDays) {
