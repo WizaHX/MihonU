@@ -7,11 +7,6 @@ CREATE TABLE mihonu_last_read(
     PRIMARY KEY(source_id, remote_url)
 );
 
-CREATE TABLE mihonu_schema(
-    id INTEGER NOT NULL PRIMARY KEY CHECK(id = 1),
-    version INTEGER NOT NULL
-);
-
 clear:
 DELETE FROM mihonu_last_read;
 

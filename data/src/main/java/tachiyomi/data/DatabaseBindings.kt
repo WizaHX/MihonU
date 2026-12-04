@@ -21,8 +21,6 @@ import dev.zacsweers.metro.ContributesTo
 import dev.zacsweers.metro.Provides
 import dev.zacsweers.metro.SingleIn
 import mihon.data.database.DatabaseRepositoryImpl
-import mihonu.data.LastReadStorage
-import mihonu.data.LegacyLastReadTransition
 
 @ContributesTo(AppScope::class)
 @BindingContainer
@@ -35,7 +33,6 @@ object DatabaseBindings {
     @Provides
     @SingleIn(AppScope::class)
     fun providesSqlDriver(context: Context, databaseRepository: DatabaseRepositoryImpl): SqlDriver {
-        LegacyLastReadTransition.run(context)
         val isLowRam = context.getSystemService<ActivityManager>()?.isLowRamDevice == true
         return AndroidxSqliteDriver(
             connectionFactory = object : AndroidxSqliteConnectionFactory {
@@ -59,7 +56,18 @@ object DatabaseBindings {
                 databaseRepository.isMigrating.value = version in 1..<Database.Schema.version
             },
             onOpen = {
-                LastReadStorage.initialize(this)
+                execute(
+                    null,
+                    """
+                    CREATE TABLE IF NOT EXISTS mihonu_last_read(
+                        source_id INTEGER NOT NULL,
+                        remote_url TEXT NOT NULL,
+                        last_read_at INTEGER NOT NULL,
+                        PRIMARY KEY(source_id, remote_url)
+                    )
+                    """.trimIndent(),
+                    0,
+                ).await()
                 databaseRepository.isMigrating.value = false
             },
         )
