@@ -39,6 +39,7 @@ android {
 
         versionCode = 39
         versionName = "0.21.3"
+        System.getenv("MIHONU_VERSION_NAME")?.let { versionName = it }
 
         buildConfigField("boolean", "TELEMETRY_INCLUDED", "${Config.includeTelemetry}")
         buildConfigField("boolean", "UPDATER_ENABLED", "${Config.enableUpdater}")

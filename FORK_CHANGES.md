@@ -28,8 +28,8 @@ File: `LibraryContent.kt`.
 
 - Application ID `app.mihonu`, app name MihonU, fork repository/release links and crash text.
 - Telemetry and automatic updater disabled; correct the no-op manifest filename.
-- Manual signed release workflow appends `-1`, `-2`, etc. to release tags and APK filenames.
-  Android version values follow upstream.
+- Manual signed release workflow appends `-1`, `-2`, etc. to release tags, APK filenames
+  and the installed version name shown in About. Android version codes follow upstream.
 
 Files: `app/build.gradle.kts`, `strings.xml`, `CrashScreen.kt`, `AboutScreen.kt`,
 `AppUpdateChecker.kt`, `gradle.properties`, `telemetry/build.gradle.kts`,
