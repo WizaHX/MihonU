@@ -78,7 +78,7 @@ fun LibraryContent(
 
         PullRefresh(
             refreshing = isRefreshing,
-            enabled = selection.isEmpty(),
+            enabled = false,
             onRefresh = {
                 scope.launch {
                     if (!onRefresh()) return@launch
